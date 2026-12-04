@@ -1,0 +1,359 @@
+<div style="font-family: sans-serif; max-width: 600px; padding: 20px;">
+
+  <h1 style="color: #FCA207;">Celine의 프로젝트들 (🐈<-귀여움)</h1>
+  <h2 style="color: #2E86AB;">내가 무엇을 만들었는지 보라(건방짐)</h2>
+  <p style="color: #666;">쓸모없는게 취향인 편</p>
+
+  <div style="background: #F0FFE6; padding: 16px; border-radius: 12px; margin-top: 12px;">
+    <h3 class="run-menu" data-endpoint="/husky" style="margin: 0; cursor: pointer; text-decoration: underline;">
+      🐶 랜덤 허스키 사진
+    </h3>
+    <p style="margin: 6px 0 0 0;">랜덤한 허스키의 사진을 당신 파일에 저장해드립니다(사심채우기맞습니다)</p>
+  </div>
+
+  <!-- 암호화/복호화: 제목 클릭 시 입력창 패널 열기/닫기 -->
+  <div style="background: #FFF4E6; padding: 16px; border-radius: 12px; margin-top: 16px;">
+    <h3 id="enc-trigger" data-endpoint="/enc" style="margin: 0; cursor: pointer; text-decoration: underline;">
+      🔐 텍스트 암호화/복호화(베타)
+    </h3>
+    <p style="margin: 6px 0 0 0;">텍스트를 특정한 방식으로 암호화합니다. 물론 복호화도요. </p>
+
+    <div id="enc-panel" style="display: none; margin-top: 12px;">
+      <input
+        type="text"
+        id="enc-input"
+        placeholder="변환할 텍스트를 입력하세요"
+        style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #ccc;"
+      />
+      <div style="margin-top: 8px; display: flex; gap: 8px;">
+        <button type="button" class="enc-action" data-mode="E" style="cursor: pointer; padding: 6px 12px;">
+          암호화 [E]
+        </button>
+        <button type="button" class="enc-action" data-mode="D" style="cursor: pointer; padding: 6px 12px;">
+          복호화 [D]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #E6F4FF; padding: 16px; border-radius: 12px; margin-top: 12px;">
+    <h3 id="slot-trigger" data-endpoint="/slot" style="margin: 0; cursor: pointer; text-decoration: underline;">
+      🎰 슬롯머신
+    </h3>
+    <p style="margin: 6px 0 0 0;">도박의 즐거움! 이 도박은 당신에게 해를 끼치지 않습니다!(아님)</p>
+    <div id="slot-status" style="margin-top: 8px; font-size: 14px; color: #333;">
+      코인: 150 | 최고 기록: 150
+    </div>
+    <button type="button" id="slot-reset" style="margin-top: 8px; cursor: pointer; padding: 4px 10px;">
+      코인 초기화 (150)
+    </button>
+  </div>
+
+  <div style="background: #f5e1fe; padding: 16px; border-radius: 12px; margin-top: 12px;">
+    <h3 class="run-menu" data-endpoint="/weather" style="margin: 0; cursor: pointer; text-decoration: underline;">
+      ☀️ 날씨 프로그램
+    </h3>
+    <p style="margin: 6px 0 0 0;">현재 이곳의 날씨는 난 모르겠으니까 들어가서 보십쇼</p>
+  </div>
+
+  <div style="background: #fefee1; padding: 16px; border-radius: 12px; margin-top: 12px;">
+    <h3 id="word-trigger" data-endpoint="/word" style="margin: 0; cursor: pointer; text-decoration: underline;">
+      🚂 끝말잇기
+    </h3>
+    <p style="margin: 6px 0 0 0;">멍청한 컴퓨터와 끝말잇기 도전! 당신의 단어를 학습합니다 휴먼.</p>
+
+    <div id="word-panel" style="display: none; margin-top: 12px;">
+      <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+        <button type="button" id="word-start-btn" style="cursor: pointer; padding: 6px 12px;">
+          새 게임 시작
+        </button>
+        <input
+          type="text"
+          id="word-input"
+          placeholder="단어 입력 (예: 기차, 포기)"
+          style="flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc;"
+        />
+        <button type="button" id="word-submit-btn" style="cursor: pointer; padding: 6px 12px;">
+          제출
+        </button>
+      </div>
+      <div id="word-status" style="font-size: 13px; color: #444;">
+        제시어: - | 점수: 0
+      </div>
+    </div>
+  </div>
+
+  <pre id="result" style="background: #f4f4f4; padding: 12px; border-radius: 8px; margin-top: 16px; white-space: pre-wrap;"></pre>
+  <img
+    id="husky-img"
+    alt="랜덤 허스키 사진"
+    class="png-border"
+    style="display: none; max-width: 100%; width: 360px; margin-top: 12px;"
+  />
+
+  <style>
+  .png-border {
+    border: 2px solid #333333; 
+    border-radius: 12px;       
+    padding: 4px;              
+  }
+  </style>
+
+  <p style="color: #666;">TMI:내가 파이썬으로 그린 그림을 보세요 ▽</p>
+  <img src="웹게시.png" alt="이미지 불러오기 오류" width="200" class="png-border"/>
+  <p style="color: #666;">it started at 2026 Oct.</p>
+
+  <script>
+  const BASE_URL = "http://localhost:5000";
+
+  // 1. 허스키 등 단순 호출 메뉴
+  document.querySelectorAll(".run-menu").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const endpoint = el.dataset.endpoint;
+      const resultBox = document.getElementById("result");
+      const huskyImg = document.getElementById("husky-img");
+
+      resultBox.textContent = `${el.textContent.trim()} 실행 중...`;
+
+      try {
+        const response = await fetch(`${BASE_URL}${endpoint}`);
+        const data = await response.json();
+
+        resultBox.textContent = data.message ?? JSON.stringify(data, null, 2);
+
+        if (data.image_url && huskyImg) {
+          huskyImg.src = data.image_url;
+          huskyImg.style.display = "block";
+        } else if (huskyImg) {
+          huskyImg.style.display = "none";
+        }
+      } catch (err) {
+        resultBox.textContent = "연결 실패: " + err.message;
+      }
+    });
+  });
+
+  // 2. 암호화/복호화 토글 및 실행
+  const encTrigger = document.getElementById("enc-trigger");
+  const encPanel = document.getElementById("enc-panel");
+
+  if (encTrigger && encPanel) {
+    encTrigger.addEventListener("click", () => {
+      const isHidden = encPanel.style.display === "none";
+      encPanel.style.display = isHidden ? "block" : "none";
+      if (isHidden) {
+        document.getElementById("enc-input").focus();
+      }
+    });
+  }
+
+  document.querySelectorAll(".enc-action").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById("enc-input").value;
+      const mode = btn.dataset.mode;
+      const endpoint = encTrigger ? encTrigger.dataset.endpoint : "/enc";
+      const resultBox = document.getElementById("result");
+
+      if (!text) {
+        resultBox.textContent = "변환할 텍스트를 먼저 입력해 주세요.";
+        return;
+      }
+
+      resultBox.textContent = `${mode === "E" ? "암호화" : "복호화"} 처리 중...`;
+
+      try {
+        const response = await fetch(`${BASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, mode })
+        });
+        const data = await response.json();
+        resultBox.textContent = data.result ?? JSON.stringify(data, null, 2);
+      } catch (err) {
+        resultBox.textContent = "연결 실패: " + err.message;
+      }
+    });
+  });
+
+  // 3. 슬롯머신 상태 및 클릭 이벤트
+  let slotCoins = 150;
+  let slotMaxCoins = 150;
+
+  const slotTrigger = document.getElementById("slot-trigger");
+  const slotStatus = document.getElementById("slot-status");
+  const slotReset = document.getElementById("slot-reset");
+
+  function updateSlotStatus() {
+    if (slotStatus) {
+      slotStatus.textContent = `코인: ${slotCoins} | 최고 기록: ${slotMaxCoins}`;
+    }
+  }
+
+  if (slotReset) {
+    slotReset.addEventListener("click", () => {
+      slotCoins = 150;
+      slotMaxCoins = 150;
+      updateSlotStatus();
+      document.getElementById("result").textContent = "슬롯 코인을 150으로 초기화했습니다.";
+    });
+  }
+
+  if (slotTrigger) {
+    slotTrigger.addEventListener("click", async () => {
+      const endpoint = slotTrigger.dataset.endpoint;
+      const resultBox = document.getElementById("result");
+
+      resultBox.textContent = "🎰 레버 당기는 중...";
+
+      try {
+        const response = await fetch(`${BASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            coins: slotCoins,
+            max_coins: slotMaxCoins,
+          }),
+        });
+        const data = await response.json();
+
+        if (typeof data.coins === "number") {
+          slotCoins = data.coins;
+        }
+        if (typeof data.max_coins === "number") {
+          slotMaxCoins = data.max_coins;
+        }
+        updateSlotStatus();
+
+        resultBox.textContent = data.message ?? JSON.stringify(data, null, 2);
+      } catch (err) {
+        resultBox.textContent = "연결 실패: " + err.message;
+      }
+    });
+  }
+  // 4. 끝말잇기 상태 및 이벤트
+  let wordState = {
+    started: false,
+    game_over: false,
+    score: 0,
+    current_word: "",
+    words: [],
+    used_words: [],
+  };
+
+  const wordTrigger = document.getElementById("word-trigger");
+  const wordPanel = document.getElementById("word-panel");
+  const wordStartBtn = document.getElementById("word-start-btn");
+  const wordSubmitBtn = document.getElementById("word-submit-btn");
+  const wordInput = document.getElementById("word-input");
+  const wordStatus = document.getElementById("word-status");
+
+  function updateWordStatus() {
+    if (!wordStatus) return;
+    const target = wordState.current_word ? `${wordState.current_word} (${wordState.current_word.slice(-1)})` : "-";
+    wordStatus.textContent = `제시어: ${target} | 점수: ${wordState.score}`;
+  }
+
+  async function startWordGame() {
+    const resultBox = document.getElementById("result");
+    const huskyImg = document.getElementById("husky-img");
+    if (huskyImg) huskyImg.style.display = "none";
+
+    resultBox.textContent = "🚂 끝말잇기 시작 중...";
+
+    try {
+      const response = await fetch(`${BASE_URL}/word`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "start" }),
+      });
+      const data = await response.json();
+
+      wordState = {
+        started: Boolean(data.ok),
+        game_over: Boolean(data.game_over),
+        score: data.score ?? 0,
+        current_word: data.current_word ?? "",
+        words: data.words ?? [],
+        used_words: data.used_words ?? [],
+      };
+      updateWordStatus();
+      resultBox.textContent = data.message ?? JSON.stringify(data, null, 2);
+      if (wordInput) {
+        wordInput.value = "";
+        wordInput.focus();
+      }
+    } catch (err) {
+      resultBox.textContent = "연결 실패: " + err.message;
+    }
+  }
+
+  async function submitWordTurn() {
+    const resultBox = document.getElementById("result");
+    if (!wordState.started || wordState.game_over) {
+      resultBox.textContent = "먼저 [새 게임 시작] 버튼을 눌러 게임을 시작해 주세요.";
+      return;
+    }
+
+    const userWord = wordInput ? wordInput.value : "";
+
+    try {
+      const response = await fetch(`${BASE_URL}/word`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "turn",
+          user_word: userWord,
+          current_word: wordState.current_word,
+          words: wordState.words,
+          used_words: wordState.used_words,
+          score: wordState.score,
+        }),
+      });
+      const data = await response.json();
+
+      wordState = {
+        started: true,
+        game_over: Boolean(data.game_over),
+        score: data.score ?? wordState.score,
+        current_word: data.current_word ?? "",
+        words: data.words ?? wordState.words,
+        used_words: data.used_words ?? wordState.used_words,
+      };
+      updateWordStatus();
+      resultBox.textContent = data.message ?? JSON.stringify(data, null, 2);
+      if (wordInput) {
+        wordInput.value = "";
+        wordInput.focus();
+      }
+    } catch (err) {
+      resultBox.textContent = "연결 실패: " + err.message;
+    }
+  }
+
+  if (wordTrigger && wordPanel) {
+    wordTrigger.addEventListener("click", () => {
+      const isHidden = wordPanel.style.display === "none";
+      wordPanel.style.display = isHidden ? "block" : "none";
+      if (isHidden && !wordState.started) {
+        startWordGame();
+      }
+    });
+  }
+
+  if (wordStartBtn) {
+    wordStartBtn.addEventListener("click", startWordGame);
+  }
+
+  if (wordSubmitBtn) {
+    wordSubmitBtn.addEventListener("click", submitWordTurn);
+  }
+
+  if (wordInput) {
+    wordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        submitWordTurn();
+      }
+    });
+  }
+</script>
+</div>
