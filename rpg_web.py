@@ -234,7 +234,7 @@ def step_rpg(game_id, choice):
         if choice == "y":
             if state["floor"] == 20:
                 logs.append({"text": "끝이다.", "delay": 1000})
-                logs.append({"text": "다시는 되돌아올 수 없음을 느끼며, 당신은 내려갔다.", "delay": 1500})
+                logs.append({"text": "다시는 되돌아올 수 없음을 느끼며, 당신은 내려갔다.", "delay": 2500})
             state["monster"] = 몬스터만들기(state["floor"])
             state["special"] = 1
             state["phase"] = "battle"
