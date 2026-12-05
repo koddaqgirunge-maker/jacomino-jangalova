@@ -15,7 +15,6 @@ CORS(app)
 def index():
     return send_from_directory(".", "index.html")
 
-
 @app.route("/husky", methods=["GET", "POST"])
 def run_job():
     답 = requests.get("https://dog.ceo/api/breed/husky/images/random", timeout=10)
