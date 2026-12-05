@@ -9,7 +9,7 @@ import uuid
     {"이름": "🐺 늑대",   "체력": 80,  "공격력": 20, "방어력": 10, "경험치": "보통"},
     {"이름": "🧟 좀비",   "체력": 100, "공격력": 18, "방어력": 17, "경험치": "어려움"},
     {"이름": "🧙‍♂️ 위저드",   "체력": 125, "공격력": 20, "방어력": 25, "경험치": "어려움"},
-    {"이름": "🐉 드래곤", "체력": 200, "공격력": 40, "방어력": 35, "경험치": "보스"},
+    {"이름": "🐉 드래곤", "체력": 200, "공격력": 30, "방어력": 30, "경험치": "보스"},
 ]
 
 GAMES = {}
@@ -26,17 +26,26 @@ class 캐릭터:
         self.is_player = is_player
 
     def 공격하다(self, 대상, logs):
-        if 대상.is_player:
-            공격 = self.공격력 - 대상.방어력 - random.randint(0, 5)
-        else:
-            공격 = self.공격력 - 대상.방어력
-        if 공격 <= 0:
-            logs.append({"text": f"  ⚔️ {self.이름} → {대상.이름} 에게 공격!", "delay": 0})
-            logs.append({"text": "...하지만 아무 일도 일어나지 않았다.", "delay": 0})
-            return
-        대상.체력 = max(0, 대상.체력 - 공격)
-        logs.append({"text": f"  ⚔️ {self.이름} → {대상.이름} 에게 {공격} 피해!", "delay": 0})
+            if 대상.이름 == "???":
+                if random.random() >= 0.5:
+                    삼배피해 = self.공격력 * 3
+                    대상.체력 = max(0, 대상.체력 - 삼배피해)
+                    logs.append({"text": "마지막이라는 의지가 용사에게 힘을 실어준다!", "delay": 500})
+                    logs.append({"text": f"  ⚔️ {self.이름} → {대상.이름} 에게 {삼배피해} 피해!", "delay": 0})
+                    return
 
+            if 대상.is_player:
+                공격 = self.공격력 - 대상.방어력 - random.randint(0, 5)
+            else:
+                공격 = self.공격력 - 대상.방어력
+
+            if 공격 <= 0:
+                logs.append({"text": f"  ⚔️ {self.이름} → {대상.이름} 에게 공격!", "delay": 0})
+                logs.append({"text": "...하지만 아무 일도 일어나지 않았다.", "delay": 0})
+                return
+
+            대상.체력 = max(0, 대상.체력 - 공격)
+            logs.append({"text": f"  ⚔️ {self.이름} → {대상.이름} 에게 {공격} 피해!", "delay": 0})
     def 필살기(self, 대상, logs):
         공격 = int(self.공격력 * 1.5)
         대상.체력 = max(0, 대상.체력 - 공격)
