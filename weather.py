@@ -33,23 +33,26 @@ def 날씨가져오기(위도, 경도):
 
     try:
         답 = requests.get(주소, params=질문, timeout=10)
-    except Exception:
-        return None
+        if 답.status_code != 200:
+            print(f"[날씨 API 오류] status={답.status_code}, body={답.text[:200]}")
+            return None
 
-    if 답.status_code != 200:
-        return None
+        데이터 = 답.json()
+        지금 = 데이터.get("current")
+        if not 지금:
+            print(f"[날씨 데이터 없음] json={데이터}")
+            return None
 
-    지금 = 답.json().get("current")
-    if not 지금:
+        return {
+            "시각": 지금["time"],
+            "기온": 지금["temperature_2m"],
+            "습도": 지금["relative_humidity_2m"],
+            "바람": 지금["wind_speed_10m"],
+            "날씨": 날씨설명.get(지금["weather_code"], "🤷 모르는 날씨"),
+        }
+    except Exception as e:
+        print(f"[날씨 예외 발생] {type(e).__name__}: {e}")
         return None
-
-    return {
-        "시각": 지금["time"],
-        "기온": 지금["temperature_2m"],
-        "습도": 지금["relative_humidity_2m"],
-        "바람": 지금["wind_speed_10m"],
-        "날씨": 날씨설명.get(지금["weather_code"], "🤷 모르는 날씨"),
-    }
 
 
 def _도시블록_만들기(도시이름, 날씨):
