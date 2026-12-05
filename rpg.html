@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>텍스트 RPG - Celine의 프로젝트</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #14161a;
+      color: #e6e8ec;
+    }
+    a.back {
+      color: #8ab4f8;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .card {
+      background: #1f2329;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .hp-bar-wrap {
+      background: #30363d;
+      border-radius: 6px;
+      height: 12px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .hp-bar {
+      background: #3fb950;
+      height: 100%;
+      width: 100%;
+      transition: width 0.25s ease;
+    }
+    .hp-bar.monster {
+      background: #f85149;
+    }
+    #log-box {
+      background: #0d1014;
+      border: 1px solid #2b313a;
+      border-radius: 10px;
+      padding: 14px;
+      height: 320px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      background: #2d333b;
+      color: #f0f6fc;
+      border: 1px solid #444c56;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: #373e47;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    input[type="text"] {
+      background: #0d1014;
+      color: #f0f6fc;
+      border: 1px solid #444c56;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="back">← 메인 프로젝트 목록으로 돌아가기</a>
+  <h1 style="color: #FCA207; margin-bottom: 4px;">🗡️ 텍스트 RPG</h1>
+  <p style="color: #9ba3af; margin-top: 0;">20층 심연의 끝에는 무엇이 있을까?</p>
+
+  <!-- 시작 화면 -->
+  <div id="start-card" class="card">
+    <div style="margin-bottom: 8px; font-weight: bold;">용사의 이름을 정해줘</div>
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="hero-name" placeholder="비워두면 '이름없는용사'" />
+      <button type="button" id="start-btn">모험 시작</button>
+    </div>
+  </div>
+
+  <!-- 상태창 -->
+  <div id="status-card" class="card" style="display: none;">
+    <div style="font-size: 13px; color: #9ba3af; margin-bottom: 8px;" id="floor-info">1층 | 포션 2개</div>
+    <div class="status-grid">
+      <div>
+        <div id="hero-label" style="font-weight: bold;">용사 Lv.1</div>
+        <div class="hp-bar-wrap"><div id="hero-hp-bar" class="hp-bar"></div></div>
+        <div id="hero-hp-text" style="font-size: 12px; margin-top: 4px;">50/50</div>
+      </div>
+      <div>
+        <div id="monster-label" style="font-weight: bold;">몬스터</div>
+        <div class="hp-bar-wrap"><div id="monster-hp-bar" class="hp-bar monster"></div></div>
+        <div id="monster-hp-text" style="font-size: 12px; margin-top: 4px;">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그창 -->
+  <div id="log-box" class="card" style="display: none;"></div>
+
+  <!-- 조작 버튼 -->
+  <div id="controls" class="btn-row"></div>
+
+  <script>
+    let gameId = null;
+    let isPlayingAnimation = false;
+
+    const startCard = document.getElementById("start-card");
+    const statusCard = document.getElementById("status-card");
+    const logBox = document.getElementById("log-box");
+    const controls = document.getElementById("controls");
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function appendLine(text) {
+      const div = document.createElement("div");
+      div.textContent = text === "" ? " " : text;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function updateStatus(data) {
+      statusCard.style.display = "block";
+      document.getElementById("floor-info").textContent =
+        `현재 ${data.floor}층 | 포션 ${data.potions}개`;
+
+      const h = data.hero;
+      document.getElementById("hero-label").textContent = `${h.이름} Lv.${h.레벨}`;
+      document.getElementById("hero-hp-bar").style.width = `${Math.max(0, (h.체력 / h.최대체력) * 100)}%`;
+      document.getElementById("hero-hp-text").textContent = `${h.체력} / ${h.최대체력}`;
+
+      const m = data.monster;
+      if (m) {
+        document.getElementById("monster-label").textContent = `${m.이름} Lv.${m.레벨}`;
+        document.getElementById("monster-hp-bar").style.width = `${Math.max(0, (m.체력 / m.최대체력) * 100)}%`;
+        document.getElementById("monster-hp-text").textContent = `${m.체력} / ${m.최대체력}`;
+      }
+    }
+
+    function renderControls(data) {
+      controls.innerHTML = "";
+      if (isPlayingAnimation) return;
+
+      if (data.phase === "battle") {
+        const actions = [
+          { label: "1. 공격", choice: "1" },
+          { label: `2. 포션 사용 (${data.potions}개)`, choice: "2" },
+          { label: "3. 도망", choice: "3" },
+          { label: `4. 필살기 (${data.special > 0 ? "사용 가능" : "소진"})`, choice: "4" },
+        ];
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.textContent = act.label;
+          btn.onclick = () => sendAction(act.choice);
+          controls.appendChild(btn);
+        });
+      } else if (data.phase === "next_floor" || data.phase === "floor21_choice") {
+        const yesBtn = document.createElement("button");
+        yesBtn.textContent = "예 (y)";
+        yesBtn.onclick = () => sendAction("y");
+
+        const noBtn = document.createElement("button");
+        noBtn.textContent = "아니오 (n)";
+        noBtn.onclick = () => sendAction("n");
+
+        controls.appendChild(yesBtn);
+        controls.appendChild(noBtn);
+
+        // 21층에서는 직접 입력도 가능하게 제공
+        if (data.phase === "floor21_choice") {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = "직접 입력 (y / n)";
+          const submit = document.createElement("button");
+          submit.textContent = "전송";
+          submit.onclick = () => sendAction(input.value);
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendAction(input.value);
+          });
+          controls.appendChild(input);
+          controls.appendChild(submit);
+        }
+      } else if (data.phase === "ended") {
+        const restartBtn = document.createElement("button");
+        restartBtn.textContent = "🔄 처음부터 다시하기";
+        restartBtn.onclick = () => {
+          startCard.style.display = "block";
+          controls.innerHTML = "";
+        };
+        controls.appendChild(restartBtn);
+      }
+    }
+
+    async function playLogs(data) {
+      isPlayingAnimation = true;
+      controls.innerHTML = "";
+      updateStatus(data);
+
+      for (const item of data.logs || []) {
+        appendLine(item.text);
+        if (item.delay && item.delay > 0) {
+          await sleep(item.delay);
+        }
+      }
+
+      isPlayingAnimation = false;
+      renderControls(data);
+    }
+
+    async function startGame() {
+      const name = document.getElementById("hero-name").value;
+      startCard.style.display = "none";
+      logBox.style.display = "block";
+      logBox.innerHTML = "";
+
+      const res = await fetch("/rpg/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      gameId = data.game_id;
+      await playLogs(data);
+    }
+
+    async function sendAction(choice) {
+      if (!gameId || isPlayingAnimation) return;
+      const res = await fetch("/rpg/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ game_id: gameId, choice }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        appendLine(data.error || "오류가 발생했습니다.");
+        return;
+      }
+      await playLogs(data);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    document.getElementById("hero-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGame();
+    });
+  </script>
+</body>
+</html>

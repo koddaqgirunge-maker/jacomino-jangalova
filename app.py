@@ -7,6 +7,7 @@ from enc import decrypt_msg, encrypt_msg
 from slot_machine import spin_once
 from weather import get_weather_report
 from word_chain import play_turn, start_game
+from rpg_web import start_rpg, step_rpg
 
 app = Flask(__name__)
 CORS(app)
@@ -84,6 +85,20 @@ def word_job():
         score=int(data.get("score", 0)),
     )
     return jsonify(result)
+
+@app.route("/rpg")
+def rpg_page():
+    return send_from_directory(".", "rpg.html")
+
+@app.route("/rpg/start", methods=["POST"])
+def rpg_start_job():
+    data = request.get_json(silent=True) or {}
+    return jsonify(start_rpg(data.get("name", "")))
+
+@app.route("/rpg/action", methods=["POST"])
+def rpg_action_job():
+    data = request.get_json(silent=True) or {}
+    return jsonify(step_rpg(data.get("game_id", ""), data.get("choice", "")))
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
