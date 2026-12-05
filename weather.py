@@ -63,7 +63,7 @@ def _도시블록_만들기(도시이름, 날씨):
     ]
 
     if 날씨 is None:
-        lines.append("  날씨를 가져오지 못했어 😢")
+        lines.append("  날씨를 가져오지 못했어 😢(내일 다시 시도)")
         return "\n".join(lines)
 
     기온 = 날씨["기온"]
