@@ -1,6 +1,7 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 import requests
+import os
 
 from enc import decrypt_msg, encrypt_msg
 from slot_machine import spin_once
@@ -9,6 +10,11 @@ from word_chain import play_turn, start_game
 
 app = Flask(__name__)
 CORS(app)
+
+@app.route("/")
+def index():
+    return send_from_directory(".", "index.html")
+
 
 @app.route("/husky", methods=["GET", "POST"])
 def run_job():
@@ -81,4 +87,5 @@ def word_job():
     return jsonify(result)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
